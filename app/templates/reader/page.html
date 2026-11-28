@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ page.name }} · 阅览{% endblock %}
+{% block content %}
+<p class="crumbs">
+  <a href="{{ url_for('reader.index') }}">公开页</a> / {{ page.name }}
+</p>
+<h1>{{ page.name }}</h1>
+
+<figure class="reader-figure">
+  <div class="image-stage" id="stage"
+       data-width="{{ page.width }}" data-height="{{ page.height }}">
+    <img id="page-image"
+         src="{{ url_for('reader.page_image', page_id=page.id) }}"
+         alt="{{ page.name }}" width="{{ page.width }}" height="{{ page.height }}">
+    <canvas id="overlay"></canvas>
+  </div>
+  <figcaption>涂黑后的公开图像（{{ page.width }}×{{ page.height }}）</figcaption>
+</figure>
+
+<section class="page-text">
+  <h2>本页可见文字（按词）</h2>
+  <p id="visible-text" data-words='{{ words|tojson }}'>{{ page_text }}</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='reader.js') }}"></script>
+{% endblock %}

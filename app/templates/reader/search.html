@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}按词检索{% endblock %}
+{% block content %}
+<h1>按词检索</h1>
+<form method="get" action="{{ url_for('reader.search') }}" class="search-form">
+  <input type="search" name="q" value="{{ term }}" placeholder="输入整词，如 London"
+         autocomplete="off" required>
+  <button class="btn" type="submit">检索</button>
+</form>
+
+{% if term %}
+  <p class="muted">查询「{{ term }}」命中 {{ results|length }} 处（仅整词、仅已公开页）。</p>
+  {% if results %}
+  <ul class="result-list">
+    {% for r in results %}
+    <li>
+      <a href="{{ url_for('reader.page_view', page_id=r.page_id) }}#word={{ r.word_index }}">
+        <strong>{{ r.text }}</strong>
+      </a>
+      <span class="muted">— {{ r.page_name }}，词序 #{{ r.word_index }}，
+        像素框 ({{ r.x }}, {{ r.y }}, {{ r.w }}×{{ r.h }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endif %}
+{% endblock %}

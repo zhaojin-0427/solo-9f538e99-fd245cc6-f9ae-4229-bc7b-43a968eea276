@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}公开阅览{% endblock %}
+{% block content %}
+<h1>已公开的信札页</h1>
+{% if pages %}
+<ul class="page-list">
+  {% for p in pages %}
+  <li>
+    <a href="{{ url_for('reader.page_view', page_id=p.id) }}">
+      <img src="{{ url_for('reader.page_image', page_id=p.id) }}"
+           alt="{{ p.name }}" loading="lazy">
+      <span class="page-name">{{ p.name }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">暂无已开放的页面。</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}信札阅览{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('reader.index') }}">📭 信札阅览</a>
+  <nav>
+    <a href="{{ url_for('reader.index') }}">公开页</a>
+    <a href="{{ url_for('reader.search') }}">检索</a>
+    {% if session.get('is_librarian') %}
+      <a href="{{ url_for('librarian.console') }}">馆员工作台</a>
+      <form method="post" action="{{ url_for('librarian.logout') }}" class="inline">
+        <button type="submit" class="btn btn-ghost">退出</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('librarian.login') }}">馆员入口</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

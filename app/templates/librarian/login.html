@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}馆员登录{% endblock %}
+{% block content %}
+<div class="login-card">
+  <h1>馆员入口</h1>
+  <form method="post" class="stacked">
+    <label>口令
+      <input type="password" name="passphrase" required autofocus>
+    </label>
+    <button class="btn btn-primary" type="submit">登录</button>
+  </form>
+</div>
+{% endblock %}

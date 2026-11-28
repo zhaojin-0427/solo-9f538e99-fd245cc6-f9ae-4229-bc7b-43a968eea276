@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}校阅 · {{ page.name }}{% endblock %}
+{% block content %}
+<p class="crumbs">
+  <a href="{{ url_for('librarian.console') }}">工作台</a> / {{ page.name }}
+</p>
+<h1>{{ page.name }}
+  <span class="status status-{{ page.status }}">{{ page.status }}</span>
+</h1>
+{% if page.render_error %}
+  <div class="flash flash-error">上次出图失败：{{ page.render_error }}</div>
+{% endif %}
+
+<div class="review-toolbar">
+  <p class="muted small">在图上按住鼠标拖出新遮挡框；压住任一词框的任何一部分，
+    该整词就会从页内文字与搜索结果中消失。已有遮挡：<span id="mask-count">{{ masks|length }}</span> / {{ mask_limit }}。</p>
+  <div class="toolbar-actions">
+    {% if page.status == 'draft' %}
+    <form method="post" action="{{ url_for('librarian.publish_page', page_id=page.id) }}" class="inline">
+      <button class="btn btn-primary" type="submit">发布（进入出图队列）</button>
+    </form>
+    {% elif page.status == 'failed' %}
+    <form method="post" action="{{ url_for('librarian.retry_page', page_id=page.id) }}" class="inline">
+      <button class="btn btn-primary" type="submit">重试出图</button>
+    </form>
+    {% elif page.status == 'published' %}
+    <a class="btn" target="_blank"
+       href="{{ url_for('reader.page_view', page_id=page.id) }}">查看读者页</a>
+    {% else %}
+    <span class="muted">正在出图，本页已暂时撤下…</span>
+    {% endif %}
+  </div>
+</div>
+
+<figure class="review-figure">
+  <div class="image-stage edit" id="stage"
+       data-width="{{ page.width }}" data-height="{{ page.height }}"
+       data-page-id="{{ page.id }}" data-status="{{ page.status }}">
+    <img id="page-image"
+         src="{{ url_for('librarian.original_image', page_id=page.id) }}"
+         alt="原始页图" width="{{ page.width }}" height="{{ page.height }}"
+         draggable="false">
+    <canvas id="overlay"></canvas>
+  </div>
+  <figcaption>原始页图（仅馆员可见）+ 遮挡层</figcaption>
+</figure>
+
+<section class="card">
+  <h2>本页文字（被遮词会标灰）</h2>
+  <div id="word-list" class="word-list muted">加载中…</div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='review.js') }}"></script>
+{% endblock %}

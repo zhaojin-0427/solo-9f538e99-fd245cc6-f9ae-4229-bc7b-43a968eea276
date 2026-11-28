@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}馆员工作台{% endblock %}
+{% block content %}
+<h1>馆员工作台</h1>
+
+<section class="card">
+  <h2>逐页上传</h2>
+  <p class="muted">每页需同时提交一张 RGB PNG（边长 ≤ 4096 像素）和一份词框 JSON。
+    JSON 形如 <code>{"words":[{"text":"London","box":{"x":10,"y":20,"w":80,"h":24}}]}</code>。</p>
+  <form method="post" action="{{ url_for('librarian.upload_page') }}"
+        enctype="multipart/form-data" class="stacked">
+    <label>页面名称（唯一）
+      <input type="text" name="name" required placeholder="例如 letter-1887-03-02">
+    </label>
+    <label>页图 PNG
+      <input type="file" name="image" accept="image/png" required>
+    </label>
+    <label>词框 JSON
+      <input type="file" name="words" accept="application/json,.json" required>
+    </label>
+    <button class="btn btn-primary" type="submit">上传为草稿</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>全部页面</h2>
+  {% if pages %}
+  <table class="pages-table">
+    <thead><tr><th>ID</th><th>名称</th><th>尺寸</th><th>状态</th><th>最近错误</th><th></th></tr></thead>
+    <tbody>
+    {% for p in pages %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.width }}×{{ p.height }}</td>
+        <td><span class="status status-{{ p.status }}">{{ p.status }}</span></td>
+        <td class="muted small">{{ p.render_error or '—' }}</td>
+        <td><a class="btn btn-small"
+               href="{{ url_for('librarian.review_page', page_id=p.id) }}">校阅</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有页面。</p>
+  {% endif %}
+</section>
+{% endblock %}
